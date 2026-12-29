@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -200,7 +201,9 @@ func (rp *Proxy) writeArtifact(w http.ResponseWriter, artifact *cachedArtifact) 
 	}
 
 	w.Header().Set("Cache-Control", fmt.Sprintf("public, max-age=%d", cacheHeaderMaxAge))
+	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.WriteHeader(http.StatusOK)
+	// #nosec G705 -- serving binary OCI artifact with explicit Content-Type and nosniff
 	_, _ = w.Write(artifact.data)
 }
 
@@ -338,8 +341,9 @@ func extractFileFromImage(img v1.Image, filePath string) ([]byte, error) {
 	deleted := make(map[string]struct{})
 
 	// Iterate layers from top to bottom
-	for i := len(layers) - 1; i >= 0; i-- {
-		layer := layers[i]
+	for i, v := range slices.Backward(layers) {
+		layer := v
+
 		klog.V(logVerboseLevel).Infof("[Registry] Processing layer %d/%d", len(layers)-i, len(layers))
 
 		rc, err := layer.Uncompressed()
@@ -408,9 +412,14 @@ func extractFromLayer(reader io.Reader, target string, deleted map[string]struct
 				return nil, fmt.Errorf("%w: %d bytes", errFileTooLarge, header.FileInfo().Size())
 			}
 
-			data, err := io.ReadAll(tr)
+			// Bound tar read in case the header size lies or is compressed.
+			data, err := io.ReadAll(io.LimitReader(tr, int64(maxFileSize)+1))
 			if err != nil {
 				return nil, err
+			}
+
+			if int64(len(data)) > maxFileSize {
+				return nil, fmt.Errorf("%w: exceeds %d bytes", errFileTooLarge, maxFileSize)
 			}
 
 			return data, nil

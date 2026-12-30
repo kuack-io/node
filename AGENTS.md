@@ -1,6 +1,6 @@
 # Kuack Node
 
-Go 1.25 Virtual Kubelet provider that registers a virtual Kubernetes node, accepts WebSocket connections from browser agents, schedules WASM pods onto them, and streams logs back to Kubernetes.
+Go 1.27 Virtual Kubelet provider that registers a virtual Kubernetes node, accepts WebSocket connections from browser agents, schedules WASM pods onto them, and streams logs back to Kubernetes.
 
 ## Architecture and Key Paths
 

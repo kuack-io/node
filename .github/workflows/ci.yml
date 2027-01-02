@@ -142,7 +142,7 @@ jobs:
           path: ~/go/bin/golangci-lint
           key: golangci-lint-go1.25.5-latest
       - name: GolangCI-Lint
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@v10
         with:
           version: v2.6
 

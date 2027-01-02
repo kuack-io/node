@@ -32,14 +32,14 @@ func (m *MockAgentStream) WriteJSON(v any) error {
 	return args.Error(0)
 }
 
-// setupTestProvider creates a new WASM provider with a mock registry server.
-// It returns the provider, mock stream, agent, and a cleanup function.
-func setupTestProvider(t *testing.T) (*provider.WASMProvider, *MockAgentStream, *provider.AgentConnection, func()) {
+const resolvePath = "/resolve"
+
+// setupMockRegistryServer creates an HTTP test server that mocks the registry /resolve endpoint.
+func setupMockRegistryServer(t *testing.T) *httptest.Server {
 	t.Helper()
 
-	// Setup Mock Registry
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/resolve" {
+		if r.URL.Path == resolvePath {
 			_, _ = w.Write([]byte(`{"type":"wasi","path":"/test.wasm"}`))
 
 			return
@@ -47,6 +47,18 @@ func setupTestProvider(t *testing.T) (*provider.WASMProvider, *MockAgentStream, 
 
 		http.NotFound(w, r)
 	}))
+	t.Cleanup(ts.Close)
+
+	return ts
+}
+
+// setupTestProvider creates a new WASM provider with a mock registry server.
+// It returns the provider, mock stream, agent, and a cleanup function.
+func setupTestProvider(t *testing.T) (*provider.WASMProvider, *MockAgentStream, *provider.AgentConnection, func()) {
+	t.Helper()
+
+	// Setup Mock Registry
+	ts := setupMockRegistryServer(t)
 
 	p, err := provider.NewWASMProvider("node-1", ts.URL)
 	require.NoError(t, err)

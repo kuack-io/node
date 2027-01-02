@@ -2,8 +2,6 @@ package provider_test
 
 import (
 	"context"
-	"net/http"
-	"net/http/httptest"
 	"testing"
 	"time"
 
@@ -19,17 +17,7 @@ import (
 func TestProvider_CreatePod_NoAgent(t *testing.T) {
 	t.Parallel()
 
-	// Use real test server instead of mock
-	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/resolve" {
-			_, _ = w.Write([]byte(`{"type":"wasi","path":"/test.wasm"}`))
-
-			return
-		}
-
-		http.NotFound(w, r)
-	}))
-	defer ts.Close()
+	ts := setupMockRegistryServer(t)
 
 	p, err := provider.NewWASMProvider("node-1", ts.URL)
 	require.NoError(t, err)
@@ -78,16 +66,7 @@ func TestProvider_CreatePod_AlreadyExists(t *testing.T) {
 func TestProvider_DeletePod_NotFound(t *testing.T) {
 	t.Parallel()
 
-	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/resolve" {
-			_, _ = w.Write([]byte(`{"type":"wasi","path":"/test.wasm"}`))
-
-			return
-		}
-
-		http.NotFound(w, r)
-	}))
-	defer ts.Close()
+	ts := setupMockRegistryServer(t)
 
 	p, err := provider.NewWASMProvider("node-1", ts.URL)
 	require.NoError(t, err)
@@ -104,16 +83,7 @@ func TestProvider_DeletePod_NotFound(t *testing.T) {
 func TestProvider_GetPod_NotFound(t *testing.T) {
 	t.Parallel()
 
-	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/resolve" {
-			_, _ = w.Write([]byte(`{"type":"wasi","path":"/test.wasm"}`))
-
-			return
-		}
-
-		http.NotFound(w, r)
-	}))
-	defer ts.Close()
+	ts := setupMockRegistryServer(t)
 
 	p, err := provider.NewWASMProvider("node-1", ts.URL)
 	require.NoError(t, err)
@@ -125,16 +95,7 @@ func TestProvider_GetPod_NotFound(t *testing.T) {
 func TestProvider_GetPodStatus_NotFound(t *testing.T) {
 	t.Parallel()
 
-	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/resolve" {
-			_, _ = w.Write([]byte(`{"type":"wasi","path":"/test.wasm"}`))
-
-			return
-		}
-
-		http.NotFound(w, r)
-	}))
-	defer ts.Close()
+	ts := setupMockRegistryServer(t)
 
 	p, err := provider.NewWASMProvider("node-1", ts.URL)
 	require.NoError(t, err)
@@ -177,16 +138,7 @@ func TestProvider_GetPods(t *testing.T) {
 func TestProvider_GetNode(t *testing.T) {
 	t.Parallel()
 
-	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/resolve" {
-			_, _ = w.Write([]byte(`{"type":"wasi","path":"/test.wasm"}`))
-
-			return
-		}
-
-		http.NotFound(w, r)
-	}))
-	defer ts.Close()
+	ts := setupMockRegistryServer(t)
 
 	p, err := provider.NewWASMProvider("node-1", ts.URL)
 	require.NoError(t, err)
@@ -204,16 +156,7 @@ func TestProvider_GetNode(t *testing.T) {
 func TestProvider_NotifyNodeStatus(t *testing.T) {
 	t.Parallel()
 
-	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/resolve" {
-			_, _ = w.Write([]byte(`{"type":"wasi","path":"/test.wasm"}`))
-
-			return
-		}
-
-		http.NotFound(w, r)
-	}))
-	defer ts.Close()
+	ts := setupMockRegistryServer(t)
 
 	p, err := provider.NewWASMProvider("node-1", ts.URL)
 	require.NoError(t, err)

@@ -2,8 +2,6 @@ package provider_test
 
 import (
 	"context"
-	"net/http"
-	"net/http/httptest"
 	"sync"
 	"testing"
 	"time"
@@ -21,18 +19,7 @@ import (
 func TestWASMProvider_UpdatePodStatus(t *testing.T) {
 	t.Parallel()
 
-	// Use MockResolver
-	// Use Mock Registry via httptest
-	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/resolve" { //nolint:goconst
-			_, _ = w.Write([]byte(`{"type":"wasi","path":"/test.wasm"}`))
-
-			return
-		}
-
-		http.NotFound(w, r)
-	}))
-	defer ts.Close()
+	ts := setupMockRegistryServer(t)
 
 	p, err := provider.NewWASMProvider("node-1", ts.URL)
 	require.NoError(t, err)
@@ -116,16 +103,7 @@ func TestWASMProvider_UpdatePodStatus(t *testing.T) {
 func TestWASMProvider_UpdatePodStatus_NotFound(t *testing.T) {
 	t.Parallel()
 
-	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/resolve" {
-			_, _ = w.Write([]byte(`{"type":"wasi","path":"/test.wasm"}`))
-
-			return
-		}
-
-		http.NotFound(w, r)
-	}))
-	defer ts.Close()
+	ts := setupMockRegistryServer(t)
 
 	p, err := provider.NewWASMProvider("node-1", ts.URL)
 	require.NoError(t, err)
@@ -138,16 +116,7 @@ func TestWASMProvider_UpdatePodStatus_NotFound(t *testing.T) {
 func TestWASMProvider_UpdatePodStatus_InvalidPhase(t *testing.T) {
 	t.Parallel()
 
-	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/resolve" {
-			_, _ = w.Write([]byte(`{"type":"wasi","path":"/test.wasm"}`))
-
-			return
-		}
-
-		http.NotFound(w, r)
-	}))
-	defer ts.Close()
+	ts := setupMockRegistryServer(t)
 
 	p, err := provider.NewWASMProvider("node-1", ts.URL)
 	require.NoError(t, err)

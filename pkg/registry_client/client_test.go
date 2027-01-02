@@ -39,7 +39,7 @@ func TestResolveWasmConfigSuccess(t *testing.T) {
 		assert.Equal(t, "ghcr.io/kuack-io/example:latest", r.URL.Query().Get("image"))
 
 		w.Header().Set("Content-Type", "application/json")
-		require.NoError(t, json.NewEncoder(w).Encode(expected))
+		assert.NoError(t, json.NewEncoder(w).Encode(expected))
 	}))
 	t.Cleanup(server.Close)
 
@@ -74,7 +74,7 @@ func TestResolveWasmConfigErrors(t *testing.T) {
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			w.WriteHeader(http.StatusOK)
 			_, err := w.Write([]byte("{invalid"))
-			require.NoError(t, err)
+			assert.NoError(t, err)
 		}))
 		t.Cleanup(server.Close)
 
